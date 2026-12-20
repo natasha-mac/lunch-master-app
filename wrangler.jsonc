@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lunch-master",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // API and sign-in routes must reach the Worker; everything else is a free static asset.
+    "run_worker_first": ["/api/*", "/auth/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lunch_master",
+      "database_id": "00000000-0000-0000-0000-000000000000", // replace with yours: npx wrangler d1 create lunch_master
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true },
+  // Production default. Local development overrides it in .dev.vars (see .env.example).
+  // The group code's hash is a Worker secret (ACCESS_CODE_HASH), set with scripts/access-code.mjs.
+  "vars": {
+    "APP_ENV": "production"
+  }
+}

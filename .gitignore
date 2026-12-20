@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+public/fonts/
+test-results/
+playwright-report/
+*.sql.enc
+migration.sql
+export*.json
+.access-code-hash

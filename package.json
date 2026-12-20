@@ -1,0 +1,33 @@
+{
+  "name": "lunch-master",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lunch Master: split shared bills with friends and settle up.",
+  "scripts": {
+    "build": "node scripts/copy-fonts.mjs",
+    "dev": "npm run build && wrangler d1 migrations apply lunch_master --local --persist-to .wrangler/state && wrangler dev --persist-to .wrangler/state",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:unit && npm run test:api",
+    "test:unit": "vitest run test/unit",
+    "test:api": "npm run build && vitest run --config vitest.api.config.mjs",
+    "test:e2e": "npm run build && playwright test",
+    "test:all": "npm run typecheck && npm test && npm run test:e2e",
+    "db:migrate:local": "wrangler d1 migrations apply lunch_master --local",
+    "db:migrate:remote": "wrangler d1 migrations apply lunch_master --remote",
+    "deploy": "npm run build && wrangler deploy",
+    "seed:local": "node scripts/seed-local.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@playwright/test": "^1.65.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  }
+}

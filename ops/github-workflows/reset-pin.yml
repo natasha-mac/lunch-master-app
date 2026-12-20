@@ -1,0 +1,37 @@
+# Clears one person's PIN when they forget it, and signs them out everywhere.
+# They choose a new PIN the next time they sign in with that name. Run it from Actions → Reset a PIN.
+# Needs secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (see DEPLOYMENT.md).
+name: Reset a PIN
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Sign-in name whose PIN to clear (capital letters don’t matter)'
+        required: true
+        type: string
+      confirm:
+        description: 'Type reset to confirm'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  reset:
+    if: inputs.confirm == 'reset'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Clear the PIN and end that person's sessions
+        run: node scripts/reset-pin.mjs
+        env:
+          LM_NAME: ${{ inputs.name }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

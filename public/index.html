@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lunch Master</title>
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Our group’s shared bills">
+<meta name="theme-color" content="#6e1a37" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3f0f21" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunch Master">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/app.css">
+<script type="module" src="/js/app.js"></script>
+</head><body>
+
+<section id="lock" class="hide"><div class="lockin">
+  <svg viewBox="0 0 200 130" aria-hidden="true">
+    <defs><linearGradient id="dome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf4f6"/><stop offset="1" stop-color="#b9a6ae"/></linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdbfc5"/></linearGradient></defs>
+    <ellipse cx="100" cy="118" rx="88" ry="9" fill="#00000033"/>
+    <ellipse cx="100" cy="108" rx="92" ry="12" fill="url(#plate)"/><ellipse cx="100" cy="105" rx="78" ry="8" fill="#e9dfe3"/>
+    <path d="M28 104a72 72 0 0 1 144 0z" fill="url(#dome)"/>
+    <path d="M44 96a58 58 0 0 1 38-50" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+    <path d="M138 98a40 40 0 0 0-10-36" fill="none" stroke="#8f7a83" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+    <rect x="24" y="100" width="152" height="7" rx="3.5" fill="#d8cbd0"/>
+    <circle cx="100" cy="30" r="9" fill="url(#dome)"/><rect x="96" y="34" width="8" height="5" fill="#b9a6ae"/>
+  </svg>
+  <h1>Lunch Master</h1>
+  <p id="lmsg">Our group’s shared bills. Enter the group code.</p>
+  <form id="lform" autocomplete="off">
+    <div class="pw"><input id="lcode" type="password" aria-label="Group code" placeholder="Group code" autocomplete="current-password" autocapitalize="off" spellcheck="false" maxlength="200" required><button type="button" id="lshow">Show</button></div>
+    <button type="submit" id="lbtn">Unlock</button>
+  </form>
+  <form id="nform" class="hide" autocomplete="off">
+    <p class="who">Who are you?</p>
+    <div class="chips" id="lnames"></div>
+    <input id="lnew" type="text" placeholder="Your name" aria-label="Your name" maxlength="40" autocomplete="nickname">
+    <button type="submit" id="nbtn">Continue</button>
+  </form>
+  <form id="pform" class="hide" autocomplete="off">
+    <p class="who" id="ptitle">Enter your PIN</p>
+    <p class="pnote" id="pnote"></p>
+    <input id="lpin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" aria-label="PIN" placeholder="PIN" autocomplete="current-password">
+    <input id="lpin2" class="hide" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" aria-label="Repeat the PIN" placeholder="Repeat the PIN" autocomplete="new-password">
+    <button type="submit" id="pbtn">Open</button>
+    <button type="button" class="link" id="pback">Not you? Pick another name</button>
+  </form>
+  <p id="lerr" role="alert"></p>
+</div></section>
+
+<div id="boot" class="boot" role="status">Loading…</div>
+
+<div id="appShell" class="hide">
+<header class="cover band"><div class="wrap">
+  <nav class="nav"><span class="brand"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M3 19a12 12 0 0 1 24 0z" fill="#f1d3dd"/><rect x="1" y="18" width="28" height="3" rx="1.5" fill="#fff"/><circle cx="15" cy="5" r="2.2" fill="#f1d3dd"/></svg>Lunch Master</span>
+    <button id="addTop" class="add hide" type="button">+ Add expense</button><select id="trip" aria-label="Switch outing"></select><button id="editTrip" class="hide" type="button">Edit outing</button><button id="newTrip" type="button">New outing</button><button id="lockBtn" type="button">Lock</button></nav>
+  <div><h1 id="tname">Loading…</h1><p id="tmeta"></p></div>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<main id="app" class="hide">
+<section class="band"><div class="wrap grid2">
+  <div><div class="head"><h2>Who pays whom</h2><span class="note">Ribbon width is the amount</span></div><div class="fig" id="flow"><svg aria-label="Who pays whom"></svg></div></div>
+  <div class="receipt"><h2>Settle up</h2><p class="rhead" id="rhead"></p>
+    <ol class="settle" id="settle"></ol>
+    <div class="rfoot"><span class="note">A short way to settle up</span><button class="g" id="copy" type="button">Copy for the group chat</button></div>
+    <textarea id="copyBox" class="hide" readonly rows="8" aria-label="Settle-up text to copy"></textarea></div>
+</div></section>
+
+<section class="band zone"><div class="wrap">
+  <div class="head"><h2>Balances</h2><p class="note">What each person paid, minus their fair share, plus adjustments.</p></div>
+  <div class="bal" id="bal"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="head"><h2>Expenses</h2><div class="xf"><input id="q" type="search" placeholder="Filter" aria-label="Filter expenses"><button id="addExp" type="button">Add expense</button></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>What</th><th>Paid by</th><th class="r">Amount</th><th>Split between</th><th class="r">Each</th></tr></thead><tbody id="exps"></tbody><tfoot id="expFoot"></tfoot></table></div>
+</div></section>
+
+<section class="band zone"><div class="wrap">
+  <div class="head"><div><h2>Adjustments and payments</h2><p class="note">“Paid” records a settle-up payment already made. “Owes” adds a debt outside the shared bills, like a bet or a loan.</p></div></div>
+  <ul class="xl" id="xl"></ul>
+  <form class="xf" id="xform"><select id="xfrom" aria-label="Person"></select><select id="xkind" aria-label="Kind"><option value="paid">paid</option><option value="owes">owes</option></select><select id="xto" aria-label="Other person"></select><input id="xamt" class="amt" inputmode="decimal" placeholder="Amount" aria-label="Amount"><input id="xnote" type="text" placeholder="Note" aria-label="Note" maxlength="120"><button type="submit" id="xadd">Add</button></form>
+  <p class="err" id="xerr" role="alert"></p>
+</div></section>
+</main>
+<section class="band hide" id="startBox"><div class="wrap narrow"><h2>Start your first outing</h2><p class="note">Name it and add the people splitting the bill.</p><p><button id="startBtn" type="button">New outing</button></p></div></section>
+<footer class="band note"><span id="mode"></span> <span id="tools" class="tools hide"><a id="csvLink" href="#">Download CSV</a> · <a id="jsonLink" href="#">Download JSON</a> · <button type="button" class="link" id="histBtn">Recent changes</button></span><span id="installWrap" class="hide"> · <button type="button" class="link" id="installBtn">Add to home screen</button></span></footer>
+</div>
+
+<dialog id="dExp"><form id="fExp" novalidate>
+  <h2 id="eTitle">Add expense</h2>
+  <div class="row"><label>Date<input id="eDate" type="date" required></label><label>Paid by<select id="eBy"></select></label></div>
+  <label>Description<input id="eDesc" type="text" placeholder="Lunch, stay, petrol…" maxlength="120"></label>
+  <label>Amount (sums like 2088-169-179 work)<input id="eAmt" inputmode="decimal" maxlength="60"></label>
+  <div class="ops" id="eOps" role="group" aria-label="Add a sign to the amount"><button type="button" data-op="+" aria-label="plus">+</button><button type="button" data-op="-" aria-label="minus">−</button><button type="button" data-op="*" aria-label="times">×</button><button type="button" data-op="/" aria-label="divided by">÷</button></div>
+  <p class="note" id="eCalc"></p>
+  <div><div class="head tight"><span class="note">Split equally between</span><span><button type="button" class="link" id="eAll">Everyone</button> <button type="button" class="link" id="eNone">Nobody</button></span></div><div class="chips" id="eSplit"></div></div>
+  <p class="note" id="eWho"></p>
+  <p class="err" id="eErr" role="alert"></p>
+  <div class="acts"><button type="button" class="del" id="eDel">Delete</button><button type="button" class="g" id="eCancel">Cancel</button><button type="submit" id="eSave">Save</button></div>
+</form></dialog>
+
+<dialog id="dTrip"><form id="fTrip" novalidate>
+  <h2 id="tTitle">Edit outing</h2>
+  <div class="row"><label>Name<input id="tName" type="text" maxlength="80"></label><label>Currency symbol<input id="tCur" type="text" maxlength="4"></label></div>
+  <div><span class="note">People</span><p class="note" id="tWho">Only the people listed here can see this outing. Use the names they sign in with.</p><div id="tMem" class="memlist"></div></div>
+  <div class="mem"><input id="tAdd" type="text" placeholder="Add a person" aria-label="Add a person" maxlength="40" list="peopleList"><button type="button" class="g" id="tAddBtn">Add</button></div>
+  <datalist id="peopleList"></datalist>
+  <p class="err" id="tErr" role="alert"></p>
+  <div class="acts"><button type="button" class="del" id="tDel">Delete outing</button><button type="button" class="g" id="tCancel">Cancel</button><button type="submit" id="tSave">Save</button></div>
+</form></dialog>
+
+<dialog id="dInstall"><form method="dialog">
+  <h2>Add to your home screen</h2>
+  <p class="note">Lunch Master then opens like an app, full screen, from its own icon. On iPhone you type the group code and your PIN once more inside it.</p>
+  <div><b>iPhone or iPad (Safari)</b><ol class="steps"><li>Tap the Share button <span aria-hidden="true">(the square with an arrow)</span>.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol></div>
+  <div><b>Android (Chrome)</b><ol class="steps"><li>Tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Add to home screen</b> or <b>Install app</b>.</li><li>Tap <b>Install</b> or <b>Add</b>.</li></ol></div>
+  <div class="acts"><button value="close">Got it</button></div>
+</form></dialog>
+
+<dialog id="dHist"><form method="dialog">
+  <h2>Recent changes</h2>
+  <ul class="xl" id="histList"></ul>
+  <div class="acts"><button value="close" class="g">Close</button></div>
+</form></dialog>
+
+<div id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo" type="button">Undo</button></div>
+</body></html>
